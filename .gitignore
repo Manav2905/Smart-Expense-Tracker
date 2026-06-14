@@ -1,0 +1,38 @@
+# Build output
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Local scratch files
+cookies*.txt
+test-*.txt
+
+# Editor/temp files
+*.bak
+*.tmp
+*.swp
+*~
+
+# Secrets — never commit real credentials
+src/main/resources/db.properties
+.env
+.env.*
+application-local.properties
+
+# Local database dumps
+*.mdf
+*.ldf
+*.bak

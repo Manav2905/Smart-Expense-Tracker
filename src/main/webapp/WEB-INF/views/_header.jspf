@@ -1,0 +1,105 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c"  uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${empty pageTitle ? 'Expense Tracker' : pageTitle} | Smart Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/static/app.css?v=2026060712">
+    <script>
+        // Apply saved theme before paint to avoid flash of wrong theme.
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'dark' || t === 'light') {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) { /* ignore */ }
+        })();
+    </script>
+</head>
+<body class="${empty bodyClass ? '' : bodyClass}">
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="uri" value="${pageContext.request.requestURI}"/>
+
+<%-- Inline SVG icon sprite (referenced via <use href="#i-name">) --%>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.2"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 4 5-7"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 14l.8 1.7L21.5 16.5l-1.7.8L19 19l-.8-1.7L16.5 16.5l1.7-.8L19 14z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><circle cx="17" cy="9" r="2.8"/><path d="M21.5 18c0-2.8-2-5-4.5-5"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></symbol>
+</svg>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="${ctx}/home">
+            <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
+            <span>Smart Expense Tracker</span>
+        </a>
+        <div class="topbar-nav">
+            <c:choose>
+                <c:when test="${not empty sessionScope['session.user']}">
+                    <span class="who">Hi, <strong>${sessionScope['session.user'].username}</strong></span>
+                    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+                        <svg class="icon icon-sun" viewBox="0 0 24 24"><use href="#i-sun"/></svg>
+                        <svg class="icon icon-moon" viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+                    </button>
+                    <form method="post" action="${ctx}/logout" class="inline">
+                        <input type="hidden" name="_csrf" value="${csrfToken}">
+                        <button type="submit" class="logout-btn">Log out</button>
+                    </form>
+                </c:when>
+                <c:otherwise>
+                    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+                        <svg class="icon icon-sun" viewBox="0 0 24 24"><use href="#i-sun"/></svg>
+                        <svg class="icon icon-moon" viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+                    </button>
+                    <a href="${ctx}/login">Log in</a>
+                    <a href="${ctx}/register">Register</a>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </div>
+</header>
+
+<c:if test="${not empty sessionScope['session.user']}">
+    <nav class="feature-nav">
+        <div class="feature-nav-inner">
+            <a href="${ctx}/home"               class="${uri eq ctx.concat('/home') ? 'active' : ''}"><svg class="icon" viewBox="0 0 24 24"><use href="#i-home"/></svg> Dashboard</a>
+            <a href="${ctx}/expenses"           class="${fn:startsWith(uri, ctx.concat('/expenses')) ? 'active' : ''}"><svg class="icon" viewBox="0 0 24 24"><use href="#i-list"/></svg> Expenses</a>
+            <a href="${ctx}/budgets"            class="${fn:startsWith(uri, ctx.concat('/budgets')) ? 'active' : ''}"><svg class="icon" viewBox="0 0 24 24"><use href="#i-wallet"/></svg> Budgets</a>
+            <a href="${ctx}/ledger"             class="${fn:startsWith(uri, ctx.concat('/ledger')) ? 'active' : ''}"><svg class="icon" viewBox="0 0 24 24"><use href="#i-users"/></svg> People</a>
+            <a href="${ctx}/loans"              class="${fn:startsWith(uri, ctx.concat('/loans')) ? 'active' : ''}"><svg class="icon" viewBox="0 0 24 24"><use href="#i-bank"/></svg> Loans</a>
+            <a href="${ctx}/investments"        class="${fn:startsWith(uri, ctx.concat('/investments')) ? 'active' : ''}"><svg class="icon" viewBox="0 0 24 24"><use href="#i-coin"/></svg> Investments</a>
+            <a href="${ctx}/report"             class="${fn:startsWith(uri, ctx.concat('/report')) ? 'active' : ''}"><svg class="icon" viewBox="0 0 24 24"><use href="#i-chart"/></svg> Reports</a>
+            <a href="${ctx}/chat"               class="${fn:startsWith(uri, ctx.concat('/chat')) ? 'active' : ''}"><svg class="icon" viewBox="0 0 24 24"><use href="#i-sparkles"/></svg> Assistant</a>
+            <c:if test="${sessionScope['session.user'].admin}">
+                <a href="${ctx}/admin"          class="${fn:startsWith(uri, ctx.concat('/admin')) ? 'active' : ''}"><svg class="icon" viewBox="0 0 24 24"><use href="#i-shield"/></svg> Admin</a>
+            </c:if>
+        </div>
+    </nav>
+</c:if>
+
+<main class="centered${empty mainNarrow ? '' : ' narrow'}">
+    <c:if test="${not empty flash}">
+        <p class="msg-ok">${flash}</p>
+    </c:if>
+    <c:if test="${not empty error}">
+        <p class="msg-error">${error}</p>
+    </c:if>

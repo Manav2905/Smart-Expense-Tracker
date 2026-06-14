@@ -1,0 +1,122 @@
+</main>
+
+<%-- ============================================================
+     Reusable centered confirm dialog.
+     Usage: add  data-confirm="Your question?"  to any <form>
+     or <a> element. JS below intercepts and shows the modal.
+============================================================ --%>
+<div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalMsg">
+        <p id="confirmModalMsg" class="modal-msg">Are you sure?</p>
+        <div class="modal-actions">
+            <button type="button" class="btn ghost" data-confirm-cancel>No</button>
+            <button type="button" class="btn"       data-confirm-ok>Yes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var btn = document.getElementById('themeToggle');
+        if (btn) {
+            btn.addEventListener('click', function () {
+                var root = document.documentElement;
+                var cur = root.getAttribute('data-theme');
+                if (!cur) {
+                    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    cur = prefersDark ? 'dark' : 'light';
+                }
+                var next = cur === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+            });
+        }
+    })();
+
+    // ---- centered confirm modal ----
+    (function () {
+        var modal = document.getElementById('confirmModal');
+        if (!modal) return;
+        var msgEl  = modal.querySelector('#confirmModalMsg');
+        var okBtn  = modal.querySelector('[data-confirm-ok]');
+        var noBtn  = modal.querySelector('[data-confirm-cancel]');
+        var pending = null; // the form waiting for confirmation
+
+        function open(message, form) {
+            msgEl.textContent = message || 'Are you sure?';
+            pending = form;
+            modal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { noBtn.focus(); }, 0);
+        }
+        function close() {
+            modal.hidden = true;
+            document.body.style.overflow = '';
+            pending = null;
+        }
+
+        okBtn.addEventListener('click', function () {
+            var f = pending;
+            close();
+            if (f) {
+                f.__confirmed = true;
+                if (typeof f.requestSubmit === 'function') f.requestSubmit();
+                else f.submit();
+            }
+        });
+        noBtn.addEventListener('click', close);
+        modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+        document.addEventListener('keydown', function (e) {
+            if (!modal.hidden && e.key === 'Escape') close();
+        });
+
+        document.addEventListener('submit', function (e) {
+            var f = e.target;
+            if (!f || !f.dataset || !f.dataset.confirm) return;
+            if (f.__confirmed) { f.__confirmed = false; return; }
+            e.preventDefault();
+            open(f.dataset.confirm, f);
+        }, true);
+    })();
+
+    // ---- info-icon popovers ----
+    // Any <button class="info-icon" data-info-target="my-id"> toggles
+    // the matching <div id="my-id" class="info-pop">. Click outside or
+    // press Escape to close. Multiple popovers on a page are supported.
+    (function () {
+        function closeAll() {
+            document.querySelectorAll('.info-pop[data-open="true"]').forEach(function (p) {
+                p.removeAttribute('data-open');
+                var trigger = document.querySelector('.info-icon[data-info-target="' + p.id + '"]');
+                if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            });
+        }
+        document.addEventListener('click', function (e) {
+            var trigger = e.target.closest('.info-icon[data-info-target]');
+            if (trigger) {
+                e.preventDefault();
+                e.stopPropagation();
+                var id  = trigger.getAttribute('data-info-target');
+                var pop = document.getElementById(id);
+                if (!pop) return;
+                var wasOpen = pop.getAttribute('data-open') === 'true';
+                closeAll();
+                if (!wasOpen) {
+                    pop.setAttribute('data-open', 'true');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+                // Drop focus so the icon doesn't retain a focus-ring after click.
+                trigger.blur();
+                return;
+            }
+            // close on click outside / close button
+            if (e.target.closest('.info-pop .info-close')) { closeAll(); return; }
+            if (!e.target.closest('.info-pop')) closeAll();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeAll();
+        });
+    })();
+</script>
+</body>
+</html>

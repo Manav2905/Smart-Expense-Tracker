@@ -1,0 +1,50 @@
+# =====================================================================
+# Smart Expense Tracker - configuration template
+# Copy this file to db.properties and fill in your own values.
+# db.properties is gitignored so your real secrets are never committed.
+# =====================================================================
+
+# ---------- Database (SQL Server) ----------
+db.url=jdbc:sqlserver://localhost:1433;databaseName=ExpenseTrackerDB;encrypt=true;trustServerCertificate=true
+db.username=YOUR_DB_USER
+db.password=YOUR_DB_PASSWORD
+db.driver=com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+# ---------- Connection pool (HikariCP) ----------
+pool.maximumPoolSize=10
+pool.minimumIdle=2
+pool.connectionTimeoutMs=10000
+pool.idleTimeoutMs=600000
+pool.maxLifetimeMs=1800000
+
+# ---------- Optional AI provider ----------
+# Leave blank to use the offline LocalAiClient.
+# ai.endpoint=https://api.openai.com/v1/chat/completions
+# ai.apiKey=
+# ai.model=gpt-4o-mini
+
+# ---------- Auth policy ----------
+# Optional comma-separated allowed email domains (empty = allow any).
+# auth.allowedEmailDomains=yourcompany.com,gmail.com
+auth.allowSelfRegistration=true
+auth.google.autoCreate=false
+auth.requireGoogleVerifiedEmail=true
+
+# ---------- SMTP (forgot-password email delivery) ----------
+# For Gmail use an App Password (account must have 2FA enabled).
+smtp.host=smtp.gmail.com
+smtp.port=587
+smtp.auth=true
+smtp.starttls=true
+smtp.ssl=false
+smtp.username=YOUR_GMAIL_ADDRESS
+smtp.password=YOUR_16_CHAR_APP_PASSWORD
+smtp.fromEmail=YOUR_GMAIL_ADDRESS
+smtp.fromName=Smart Expense Tracker
+smtp.replyTo=YOUR_GMAIL_ADDRESS
+
+# ---------- Google OAuth ----------
+# Create credentials at https://console.cloud.google.com/apis/credentials
+# Add redirect URI: http://localhost:8080/oauth/google/callback
+google.oauth.clientId=YOUR_GOOGLE_CLIENT_ID
+google.oauth.clientSecret=YOUR_GOOGLE_CLIENT_SECRET

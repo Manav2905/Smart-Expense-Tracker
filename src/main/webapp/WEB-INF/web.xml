@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                             https://jakarta.ee/xml/ns/jakartaee/web-app_5_0.xsd"
+         version="5.0">
+
+    <display-name>Smart Expense Tracker</display-name>
+
+    <!-- Send the unauthenticated visitor to the login page by default. -->
+    <welcome-file-list>
+        <welcome-file>login</welcome-file>
+    </welcome-file-list>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <!-- Friendly pages instead of stack traces. The container forwards here
+         (dispatcherType=ERROR) when a servlet/JSP throws or when sendError()
+         is called with a 4xx/5xx code. Filters do NOT fire on the error
+         dispatch by default, so /internal/error is reachable without a
+         session even though AuthFilter normally guards it. -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/internal/error</location>
+    </error-page>
+    <error-page>
+        <error-code>403</error-code>
+        <location>/internal/error</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/internal/error</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/internal/error</location>
+    </error-page>
+
+</web-app>
